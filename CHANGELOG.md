@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
 ### Added
 
 - Harman Luxury Audio network streamers (Arcam Radia ST5 / ST60, JBL Synthesis,
@@ -25,3 +27,6 @@ the notes of the version's GitHub Release.
   volume".
 - Configuration actions "Search for streamers" and "Test an address".
 - English, French, German and Spanish texts and documentation.
+
+[Unreleased]: https://github.com/guim31/gladys-harman-luxury/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-harman-luxury/releases/tag/v1.0.0
