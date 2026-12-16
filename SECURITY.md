@@ -30,6 +30,20 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+What the integration handles:
+
+- **Nothing stored in `/data`**, and no secret: the StreamSDK API of the
+  streamers is unauthenticated on the local network. The configuration (the
+  addresses of the streamers, the language) is kept by Gladys.
+- **Network**: HTTPS (and HTTP for a StreamSDK device that only serves it) to
+  the streamers of the local network only. Their certificate is self-signed, so
+  it is accepted without check for them (the address is the identity, as in
+  Home Assistant). The artwork of what plays is fetched from the streamer or
+  from the streaming service's CDN; an Internet image redirecting into the LAN
+  is not followed, and a loopback address is never fetched.
+- The streamers can be controlled by anyone on the same network: the
+  integration adds no exposure, it opens no port.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+the streamers and their firmware, and the third-party services they play.

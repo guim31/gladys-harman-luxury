@@ -1,61 +1,151 @@
-# Demo Devices Template
+# Harman Luxury Audio
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Control the **Harman Luxury Audio** network streamers — **Arcam Radia ST5 /
+ST60**, and the **JBL Synthesis** and **Mark Levinson** streamers of the same
+platform — from Gladys, **100 % local**: what plays, volume, mute, play /
+pause / next, shuffle and repeat, on and standby.
 
-## What you get
+> This integration is not affiliated with Harman, Arcam, JBL or Mark Levinson.
+> **Developed without the hardware: feedback welcome.** It follows the local
+> API these streamers share (StreamUnlimited StreamSDK), as the Home Assistant
+> integration reads it, and real answers recorded on another StreamSDK device;
+> please report what works and what does not on your model.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## Overview
+
+The integration talks to each streamer through its local JSON API
+(`https://<address>/api`, a certificate the streamer signs itself). It needs
+no account and no cloud.
+
+Expected to work: Arcam Radia ST5 and ST60 (the models the Home Assistant
+integration was made on), JBL Synthesis and Mark Levinson streamers built on
+the same Harman Luxury Audio platform. Other StreamSDK devices (Hegel, for
+example) usually answer the same API: they are found too.
+
+**Not to be confused with** the Harman Kardon integration (`gladys-harman-kardon`),
+which drives Harman Kardon AV receivers with another protocol.
+
+## Requirements
+
+- Gladys Assistant **5.3.0** or later (Music widget of Gladys 5.3).
+- The streamer on the same network as Gladys, or reachable from it (a fixed
+  address helps when it is on another network).
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+### Finding the streamers
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+Open the **Discover** tab of the integration: the streamers answering on your
+network (SSDP, as Home Assistant finds them) are listed; add the ones you want.
+The **Search for streamers** action does the same and says what answered.
 
-## Actions
+### Configuration fields
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+- **Streamer addresses (optional)**: IP addresses or host names, separated by
+  commas, for a streamer the discovery does not reach (VLAN, other subnet).
+- **Language of names and messages**: names of the features of the streamers
+  added from now on (Gladys keeps them once added), and messages of commands
+  and scenes. French by default.
 
-## Scenes
+### Actions
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+- **Search for streamers**: searches the network now and lists the streamers.
+  It fails (in red) when nothing answers, or when a configured address is silent.
+- **Test an address**: asks one address and says which streamer answers there.
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+## What each streamer does
 
-## Dashboard
+### Playback and volume
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+- **Playback state**: playing, paused, stopped (or loading); writable: play,
+  pause, stop.
+- **Play**, **Pause**, **Previous**, **Next**: buttons for scenes.
+- **Volume** in percent (the streamer's own range, 0 to 99 on an Arcam, is
+  converted both ways), **Mute**.
+- **Position** (writable: a seek), **Shuffle**, **Repeat** (off, all, one) —
+  when the source allows them.
+
+The source in use decides what can be done from the network. **Spotify
+Connect and AirPlay only let the streamer pause**: resume and skip from the
+app that plays. Gladys then says so instead of pretending.
+
+### On and standby
+
+**Power (on / standby)** shows whether the streamer is on or in network
+standby. Writing it asks the streamer to wake up or go to standby; some
+firmware refuse it (the Home Assistant integration found it read-only on its
+ST5): Gladys then says so, use the remote.
+
+### Titles and source
+
+**Title**, **Artist**, **Album**, **Artwork**, **Duration**, and **Source**:
+the service that plays (Spotify, AirPlay, Chromecast, TIDAL, internet radio...).
+Nothing loaded, or in standby: the texts are emptied.
+
+## Gladys 5.3 music player
+
+Add the **Music** widget of Gladys to a dashboard and choose the streamer: it
+shows the artwork, title, artist and album, the progress bar, and the play /
+pause / next / previous, shuffle, repeat, mute and volume controls. A live
+radio has no duration: the bar shows "live". There is no browsing, queue or
+search: the StreamSDK API used here does not offer them.
+
+## Widget
+
+The **Harman Luxury** widget of the integration shows what a streamer plays,
+its state, its source and its live volume, with previous, play/pause, next and
+mute buttons (each group can be hidden in the widget settings). In standby it
+offers **Turn on**. It shows the name given in Gladys.
+
+## Scene triggers
+
+- **Harman Luxury: new track**: a streamer starts another track (or a radio
+  shows another song). Variables: streamer, title, artist, album, source.
+  Pause and resume do not fire it.
+- **Harman Luxury: source changed**: a streamer plays from another source
+  (Spotify after AirPlay, the radio after Spotify...). Variables: streamer, new
+  source, previous source.
+
+Starting or stopping playback and the standby are device states: use the
+**Playback state** and **Power** features in the scene triggers of Gladys.
+
+## Scene action
+
+**Fade the Harman Luxury volume**: brings the volume to a level gradually,
+over 0 to 100 seconds (two steps per second at most), unmuting first. A volume
+set by hand meanwhile stops the fade.
+
+## Scene examples
+
+- Wake-up: at 7:00, fade the bedroom streamer from 5 to 35 over 90 seconds.
+- Bedtime: at 23:00, fade the living room to 0 over 60 seconds, then send its
+  playback state to "stopped".
+- When AirPlay starts on the streamer (source changed), turn on the amplifier
+  plug.
+
+## Refresh and network traffic
+
+The integration polls each added streamer itself: every 5 seconds while it
+plays, every 15 seconds otherwise, every 30 seconds in standby, every minute
+while it does not answer, and twice right after a command. A reading is about
+six small requests on your local network, one at a time. Nothing leaves your
+network, except the artwork of streaming services, fetched from their servers.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **Nothing in Discover**: run **Test an address** with the streamer's IP
+  address (its app or your router shows it), then add it in the configuration.
+- **"Does not answer"**: check that the streamer is plugged in and on the
+  network; in deep standby (not network standby) it does not answer at all.
+- **"The current source does not let ... do this"**: Spotify Connect, AirPlay
+  and some other sources only let the streamer pause; use their app.
+- **More details**: set `LOG_LEVEL=debug` on the integration.
+
+## Limits
+
+- Developed without the hardware, from the Home Assistant integration and the
+  recorded answers of another StreamSDK device: please report what you see.
+- No input selection (the API used here gives no list of inputs), no
+  browsing, queue or search.
+- On / standby over the network depends on the firmware.
+- Artwork larger than the core accepts (300 KB) is reduced in the integration.

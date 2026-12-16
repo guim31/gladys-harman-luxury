@@ -138,7 +138,7 @@ export const WIDGET_TEXT = {
   de: {
     nothing: 'Keine Wiedergabe',
     standby: 'Im Standby',
-    unreachable: 'Streamer nicht erreichbar',
+    unreachable: 'Nicht erreichbar',
     pick: 'Wähle einen Harman-Luxury-Streamer in den Widget-Einstellungen.',
     unknown: 'Dieser Streamer ist nicht mehr in Gladys: Wähle einen anderen.',
     volume: 'Lautstärke',

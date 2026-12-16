@@ -31,16 +31,24 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+index.js                          SDK wiring only: registerHandlers(), then connect()
+src/app.js                        every SDK handler, on the real or the fake Gladys
+src/hub.js                        streamers known, own polling, states published, orders
+src/devices.js                    the Gladys device of a streamer (feature keys = music types)
+src/discovery.js                  mediated SSDP + mDNS, configured and known addresses, probe
+src/streamsdk/http.js             node:http(s) exchange, self-signed TLS accepted, bounded
+src/streamsdk/client.js           getData / setData, unwrap of typed values, HTTPS→HTTP fallback
+src/streamsdk/state.js            identity (serial, else MAC), snapshot, play modes
+src/music.js                      artwork download (LAN/self-signed rules) + onMusicGetArtwork
+src/artwork-resize.js             pure-JS image reduction (from gladys-mopidy, copied as is)
+src/actions.js                    configuration actions (ActionFailure for every failure)
+src/scenes.js                     scene action fade_volume
+src/widgets.js                    dashboard widget `player`
+src/i18n.js                       every text in en / fr / de / es
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+gladys-assistant-integration.json manifest
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys
+test/                             node --test, SDK fake Gladys + test/helpers/fakeStreamer.js
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +267,32 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Harman Luxury Audio (StreamSDK) : API et pièges
+
+- **API** (sbesh91/aioharmanluxury, intégration HA `harman_luxury`) : `GET /api/getData?path=…&roles=value&_nocache=1`,
+  `POST /api/setData {path, role, value}` (`role: "value"` pour une valeur typée `{type:"i32_", i32_: 45}`,
+  `"activate"` pour une action : `player:player/control {control: play|pause|stop|next|previous}`). HTTPS, certificat
+  auto-signé, sans authentification. Une requête à la fois par appareil (l'appareil sérialise sa session).
+- **Deux formes de réponse** : `[{"type":"i32_","i32_":45}]` (roles=value, Harman) et
+  `{"value": {...}, "type": "value", "path": …}` (roles @all, firmware Hegel) : `unwrap()` lit les deux. Les données
+  du lecteur : `player:player/data/value` (Harman) ou `player:player/data` (Hegel), repli automatique.
+- **Vraies réponses** : en plus des tests d'aioharmanluxury, Elpea-byte/ha-hegel-connect a enregistré une session
+  complète d'un Hegel H150 (StreamSDK aussi) : Spotify, radio airable, arrêt, veille. Elle donne `controls`
+  (Spotify Connect : `{pause: true}` seul ; radio : `seekTime`, `next_`, `playMode.*` à false), l'état
+  `transitioning` (chargement), `playMode` (`normal`, `shuffle`, `repeatAll`, `repeatOne`, `shuffleRepeatAll`,
+  `shuffleRepeatOne`), `seekTime {time: ms}`, `changePlayMode {playMode}`, `powermanager:goOnline` /
+  `goNetworkStandby`. **Non vérifié sur un modèle Harman** : play modes, seek, marche/veille, mDNS
+  `_sues800device._tcp`.
+- **Marche/veille** : aioharmanluxury dit `powermanager:target` en lecture seule ; on utilise les actions
+  `goOnline` / `goNetworkStandby` (acceptées par le Hegel) et un refus HTTP donne un message clair (télécommande).
+- **Commandes refusées par la source** : une commande absente de `controls` (manquante = interdite, comme le
+  client web du Hegel) est refusée avant envoi, avec le nom du service ; sinon Spotify répond « Control is not
+  supported ».
+- **Volume** : 0-99 chez Arcam (aioharmanluxury), 0-100 chez Hegel : lire `edit.max` de `player:volume` en
+  `roles=@all`, publier et recevoir des pourcentages (boîte Musique figée à 0-100).
+- En **veille réseau**, les données du lecteur ne sont pas valides (Hegel) : elles ne sont pas lues.
+- **Identifiant** : numéro de série (`settings:/system/serialNumber`), sinon MAC (un Hegel n'a pas de série) ; un
+  appareil qui n'a ni l'un ni l'autre n'est pas un StreamSDK (TV qui répond au SSDP).
+- **Table des fonctionnalités** : celle posée par l'orchestrateur n'avait pas les couples `music/*` de la 5.3 ;
+  reprise de gladys-linkplay (mêmes données, couples musique de la 5.3.0 ajoutés).
