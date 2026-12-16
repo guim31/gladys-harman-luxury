@@ -116,7 +116,8 @@ zeigt den in Gladys vergebenen Namen.
 
 - **Harman Luxury: neuer Titel**: Ein Streamer spielt einen anderen Titel (oder
   ein Radio zeigt ein anderes Lied). Variablen: Streamer, Titel, Interpret,
-  Album, Quelle. Pause und Fortsetzen lösen ihn nicht aus.
+  Album, Quelle. Pause und Fortsetzen lösen ihn nicht aus, ebenso wenig der erste Titel nach
+  dem Start der Integration.
 - **Harman Luxury: Quelle gewechselt**: Ein Streamer spielt aus einer anderen
   Quelle (Spotify nach AirPlay, das Radio nach Spotify...). Variablen:
   Streamer, neue Quelle, vorherige Quelle.

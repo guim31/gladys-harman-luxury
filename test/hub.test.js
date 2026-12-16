@@ -271,6 +271,25 @@ test('live radio: pause stops; stopped, play has nothing to resume; stop always 
   assert.match(JSON.stringify(ack.error), /Rien à reprendre sur Bureau/);
 });
 
+test('a widget refresh follows a pause, and a live source that is not a radio is not stopped', async (t) => {
+  const streamers = defaultStreamers();
+  const { gladys, deviceOf, featureOf, hub } = await setup({ streamers });
+  // The SDK throttles the real refreshes (one per 10 s): count the requests.
+  const refresh = t.mock.method(gladys, 'requestWidgetRefresh', () => {});
+  await gladys.fake.setValue(deviceOf(ST60), featureOf(ST60, 'playback_state'), 0);
+  await hub.pollDue({ force: true });
+  assert.ok(refresh.mock.callCount() > 0);
+  // An AirPlay stream without pause nor duration: refused, not stopped.
+  const data = hegelData('radioPlaying');
+  data.trackRoles.mediaData.metaData.radioStation = false;
+  data.trackRoles.mediaData.metaData.serviceName = 'AirPlay';
+  streamers[HEGEL_IP].data = data;
+  await hub.pollDue({ force: true });
+  const ack = await gladys.fake.setValue(deviceOf(HEGEL_IP), featureOf(HEGEL_IP, 'pause'), 1);
+  assert.equal(ack.success, false);
+  assert.equal(streamers[HEGEL_IP].data.state, 'playing');
+});
+
 test('a paused stream without "play" resumes by "pause" again (a toggle)', async () => {
   const streamers = defaultStreamers();
   streamers[ST5].data = hegelData('spotifyPaused');

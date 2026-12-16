@@ -111,7 +111,8 @@ Gladys.
 
 - **Harman Luxury: nueva pista**: un streamer empieza otra pista (o una radio
   muestra otra canción). Variables: streamer, título, artista, álbum, fuente.
-  Pausa y reanudación no lo disparan.
+  Pausa y reanudación no lo disparan, ni la primera pista vista tras el
+  arranque de la integración.
 - **Harman Luxury: fuente cambiada**: un streamer reproduce desde otra fuente
   (Spotify después de AirPlay, la radio después de Spotify...). Variables:
   streamer, nueva fuente, fuente anterior.

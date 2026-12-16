@@ -104,7 +104,8 @@ offers **Turn on**. It shows the name given in Gladys.
 
 - **Harman Luxury: new track**: a streamer starts another track (or a radio
   shows another song). Variables: streamer, title, artist, album, source.
-  Pause and resume do not fire it.
+  Pause and resume do not fire it, nor the first track seen after the
+  integration starts.
 - **Harman Luxury: source changed**: a streamer plays from another source
   (Spotify after AirPlay, the radio after Spotify...). Variables: streamer, new
   source, previous source.

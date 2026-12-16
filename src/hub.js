@@ -748,7 +748,10 @@ export class Hub {
     const send = async (what, run, next) => {
       await this.order(player, what, run);
       if (next && player.snapshot === snapshot) {
-        snapshot.playback = next;
+        player.snapshot = { ...snapshot, playback: next };
+        // The next poll compares with this snapshot and sees no change: the
+        // widget is asked to show the new state now.
+        this.#refreshWidget();
       }
     };
     const active = playback === PLAYBACK.PLAYING || playback === PLAYBACK.LOADING;
@@ -765,7 +768,7 @@ export class Hub {
         if (controlAllowed(controls, 'pause')) {
           return send('pause', () => player.client.control('pause'), PLAYBACK.PAUSED);
         }
-        if (snapshot.duration === 0) {
+        if (snapshot.radio) {
           return send('stop (live stream)', () => player.client.control('stop'), PLAYBACK.STOPPED);
         }
         break;

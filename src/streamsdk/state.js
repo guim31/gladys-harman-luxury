@@ -98,6 +98,8 @@ export function parsePlayerData(raw) {
     service: str(meta.serviceName),
     controls,
     live: meta.live === true && !durationMs,
+    // An internet radio station: no pause, the web client stops it.
+    radio: meta.radioStation === true,
   };
 }
 
@@ -216,6 +218,7 @@ export class Streamer {
       service: '',
       controls: {},
       live: false,
+      radio: false,
       playMode: null,
     };
     if (!online) {

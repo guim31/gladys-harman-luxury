@@ -61,6 +61,7 @@ test('the real player data: Spotify, radio, loading, stopped', () => {
       service: '',
       controls: undefined,
       live: false,
+      radio: false,
     },
   );
   const spotify = parsePlayerData(hegelData('spotifyPlaying'));
@@ -80,6 +81,7 @@ test('the real player data: Spotify, radio, loading, stopped', () => {
   assert.equal(radio.service, 'airable Radio');
   assert.equal(radio.duration, 0);
   assert.equal(radio.live, true);
+  assert.equal(radio.radio, true);
   assert.equal(controlAllowed(radio.controls, 'seekTime'), false);
   assert.equal(playModeAllowed(radio.controls, 'shuffle'), false);
   assert.equal(playModeAllowed(radio.controls, 'normal'), true);

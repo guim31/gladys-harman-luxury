@@ -113,7 +113,8 @@ Gladys.
 
 - **Harman Luxury : nouveau morceau** : un streamer commence un autre morceau
   (ou une radio affiche une autre chanson). Variables : streamer, titre,
-  artiste, album, source. Pause et reprise ne le déclenchent pas.
+  artiste, album, source. Pause et reprise ne le déclenchent pas, ni le premier morceau vu après le
+  démarrage de l'intégration.
 - **Harman Luxury : source changée** : un streamer joue depuis une autre source
   (Spotify après AirPlay, la radio après Spotify...). Variables : streamer,
   nouvelle source, source précédente.
