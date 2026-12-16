@@ -286,9 +286,11 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
   `_sues800device._tcp`.
 - **Marche/veille** : aioharmanluxury dit `powermanager:target` en lecture seule ; on utilise les actions
   `goOnline` / `goNetworkStandby` (acceptées par le Hegel) et un refus HTTP donne un message clair (télécommande).
-- **Commandes refusées par la source** : une commande absente de `controls` (manquante = interdite, comme le
-  client web du Hegel) est refusée avant envoi, avec le nom du service ; sinon Spotify répond « Control is not
-  supported ».
+- **Transport comme le client web du Hegel** (relecture, ha-hegel-connect `media_player.py`) : `stop` toujours
+  envoyé ; pause sans drapeau `pause` sur un direct → `stop` ; reprise d'un flux en pause = `pause` à nouveau (bascule :
+  un `play` nu sans morceau vide la session, « Directory is empty ») ; Spotify Connect reprend par
+  `spotify:/ui/resume` (activate) ; ordre déjà satisfait = succès sans envoi ; suivant/précédent seulement si
+  `controls` le permet (absent = interdit). L'instantané suit l'ordre aussitôt (pause puis lecture rapprochées).
 - **Volume** : 0-99 chez Arcam (aioharmanluxury), 0-100 chez Hegel : lire `edit.max` de `player:volume` en
   `roles=@all`, publier et recevoir des pourcentages (boîte Musique figée à 0-100).
 - En **veille réseau**, les données du lecteur ne sont pas valides (Hegel) : elles ne sont pas lues.

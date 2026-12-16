@@ -21,8 +21,10 @@ cloud.
   volume in the core's Music widget.
 - **On / network standby** (switch), the source in use (Spotify, AirPlay,
   internet radio...), play / pause / previous / next buttons for scenes.
-- The commands the active source does not allow (Spotify Connect and AirPlay
-  only let the streamer pause) are refused with a clear message.
+- Transport the way the streamer's web client does it (stop always, pause of
+  a live radio stops, resume by toggle or Spotify's own action); what the
+  active source does not allow (skipping on Spotify Connect, AirPlay) is
+  refused with a clear message.
 - A **dashboard widget** (what plays, source, volume, previous, play/pause,
   next, mute; "Turn on" in standby), two **scene triggers** (new track, source
   changed) and a **scene action** (fade the volume gradually, for wake-ups and

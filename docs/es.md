@@ -69,9 +69,13 @@ desee. La acción **Buscar streamers** hace lo mismo e indica qué respondió.
 - **Posición** (modificable: un salto), **Aleatorio**, **Repetir** (no, todo,
   una pista) — cuando la fuente los permite.
 
-La fuente en uso decide lo que se puede hacer por la red. **Spotify Connect y
-AirPlay solo dejan pausar al streamer**: reanude y pase a la siguiente desde
-la aplicación que reproduce. Gladys lo indica entonces en lugar de fingir.
+La fuente en uso decide lo que se puede hacer por la red, como en la página
+web del streamer: **detener funciona siempre**; una radio en directo no tiene
+pausa, así que la pausa la detiene; un flujo en pausa se reanuda (Spotify
+Connect con su propia reanudación); **pasar a la siguiente suele estar
+reservado a la aplicación que reproduce** (Spotify Connect, AirPlay). Gladys
+lo indica cuando un comando no está permitido, en lugar de fingir. Nada que
+reanudar tras detener: inicie la música desde la aplicación.
 
 ### Encendido y reposo
 
@@ -119,7 +123,7 @@ disparadores de escena de Gladys.
 ## Acción de escena
 
 **Variar el volumen Harman Luxury**: lleva el volumen a un nivel de forma
-gradual, en 0 a 100 segundos (dos pasos por segundo como máximo), quitando
+gradual, en 0 a 90 segundos (dos pasos por segundo como máximo), quitando
 antes el silencio. Un volumen ajustado a mano mientras tanto detiene la
 variación.
 
@@ -148,8 +152,8 @@ streaming, leídas en sus servidores.
   configuración.
 - **«No responde»**: compruebe que el streamer está enchufado y conectado a la
   red; en reposo profundo (no el reposo de red) no responde en absoluto.
-- **«La fuente en uso no permite que ... haga esto»**: Spotify Connect,
-  AirPlay y otras fuentes solo dejan pausar al streamer; use su aplicación.
+- **«... no permite este comando»**: Spotify Connect, AirPlay y otras fuentes
+  reservan pasar a la siguiente (y más) a su aplicación; úsela.
 - **Más detalles**: configure `LOG_LEVEL=debug` en la integración.
 
 ## Límites

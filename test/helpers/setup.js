@@ -41,6 +41,7 @@ export function defaultStreamers() {
       volumeMax: 100,
       playTimeMs: null,
     }),
+    [TV]: { notStreamer: true },
   };
 }
 

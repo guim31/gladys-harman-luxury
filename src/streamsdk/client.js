@@ -32,6 +32,8 @@ export const PATHS = {
   PLAY_TIME: 'player:player/data/playTime',
   PLAY_MODE: 'player:player/data/playMode',
   CONTROL: 'player:player/control',
+  // Spotify Connect resumes by its own action (the web client of a Hegel).
+  SPOTIFY_RESUME: 'spotify:/ui/resume',
   SERIAL: 'settings:/system/serialNumber',
   MODEL: 'settings:/system/modelName',
   PRODUCT: 'settings:/system/productName',
@@ -95,6 +97,9 @@ export function unwrap(data) {
   return value ?? null;
 }
 
+const isConnectionError = (err) =>
+  err instanceof StreamSdkError && (err.code === 'refused' || err.code === 'unreachable');
+
 export class StreamSdkClient {
   /**
    * @param {string | object} address what parseAddress accepts, or its result
@@ -136,7 +141,16 @@ export class StreamSdkClient {
 
   async #exchange(pathAndQuery, options) {
     if (this.scheme) {
-      return this.request(`${this.#origin(this.scheme)}${pathAndQuery}`, options);
+      try {
+        return await this.request(`${this.#origin(this.scheme)}${pathAndQuery}`, options);
+      } catch (err) {
+        // A scheme found (not typed by the user) is found again after a
+        // connection failure: a streamer still starting, a transient reset.
+        if (!this.address.scheme && isConnectionError(err)) {
+          this.scheme = null;
+        }
+        throw err;
+      }
     }
     try {
       const answer = await this.request(`${this.#origin('https')}${pathAndQuery}`, options);
@@ -144,11 +158,14 @@ export class StreamSdkClient {
       return answer;
     } catch (err) {
       // Nothing on 443 (or no TLS there): a StreamSDK firmware in plain HTTP.
-      if (!(err instanceof StreamSdkError) || !['refused', 'unreachable'].includes(err.code)) {
+      if (!isConnectionError(err)) {
         throw err;
       }
       const answer = await this.request(`${this.#origin('http')}${pathAndQuery}`, options);
-      this.scheme = 'http';
+      // Adopted on a real answer only (not a redirect to HTTPS, not an error page).
+      if (answer.status >= 200 && answer.status < 300) {
+        this.scheme = 'http';
+      }
       return answer;
     }
   }

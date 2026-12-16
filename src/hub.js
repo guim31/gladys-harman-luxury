@@ -49,8 +49,8 @@ const LOST_AFTER = 2;
 export const WIDGET_KEY = 'player';
 export const SCENE_TRIGGER_KEYS = ['track_changed', 'source_changed'];
 
-/** The longest volume fade a scene can ask (its timeout is 120 s). */
-export const MAX_FADE_SECONDS = 100;
+/** The longest volume fade a scene can ask (its timeout is 120 s, requests and the first reading included). */
+export const MAX_FADE_SECONDS = 90;
 
 const STATES = {
   [PLAYBACK.PLAYING]: MUSIC_PLAYBACK_STATE.PLAYING,
@@ -229,10 +229,14 @@ export class Hub {
   async #discover() {
     this.lastDiscoveryAt = this.now();
     const addresses = [...this.config.hosts];
+    // A known streamer is asked through its own client: one request at a
+    // time per device, polls included.
+    const streamers = new Map();
     for (const player of this.players.values()) {
       addresses.push(player.client.address);
+      streamers.set(player.address, player.streamer);
     }
-    const result = await this.discovery.run({ addresses });
+    const result = await this.discovery.run({ addresses, streamers });
     if (result.mdns === 'unavailable' && result.ssdp === 'unavailable') {
       this.issues.fail(
         'scan',
@@ -298,6 +302,9 @@ export class Hub {
 
   stop() {
     this.stopped = true;
+    for (const player of this.players.values()) {
+      player.fade += 1; // a fade in progress ends
+    }
     clearTimeout(this.timer);
     this.timer = null;
   }
@@ -466,7 +473,17 @@ export class Hub {
     }
     const mode = PLAY_MODES[snapshot.playMode] ?? PLAY_MODES.normal;
     const loaded = snapshot.playback !== PLAYBACK.STOPPED;
-    return {
+    // The position: the device's for a track (absent when it gives none:
+    // unchanged), the time it has played for a live stream, 0 while it loads
+    // (the SDK extrapolates in PLAYING only).
+    let position = 0;
+    if (loaded && snapshot.duration > 0) {
+      position =
+        snapshot.position === null ? undefined : Math.min(snapshot.position, snapshot.duration);
+    } else if (snapshot.playback === PLAYBACK.PLAYING) {
+      position = elapsed;
+    }
+    const result = {
       ...nowPlaying,
       playback_state: STATES[snapshot.playback] ?? MUSIC_PLAYBACK_STATE.IDLE,
       title: loaded ? snapshot.title : '',
@@ -474,14 +491,14 @@ export class Hub {
       album: loaded ? snapshot.album : '',
       artwork_url: loaded ? snapshot.artworkUrl : null,
       duration: loaded ? snapshot.duration : 0,
-      position: !loaded
-        ? 0
-        : snapshot.duration > 0
-          ? Math.min(snapshot.position ?? 0, snapshot.duration)
-          : elapsed,
+      position,
       shuffle: mode.shuffle,
       repeat: mode.repeat,
     };
+    if (position === undefined) {
+      delete result.position;
+    }
+    return result;
   }
 
   async publishStates(player) {
@@ -561,14 +578,15 @@ export class Hub {
         });
       }
       player.lastTrack = key;
-    } else if (player.lastTrack === undefined) {
-      player.lastTrack = null;
     }
 
     // Another source: Spotify after AirPlay, the radio after Spotify...
-    if (player.lastService === undefined) {
+    // The first source seen after a start is only remembered.
+    if (!snapshot.service) {
+      // nothing plays: the source did not change
+    } else if (player.lastService === undefined) {
       player.lastService = snapshot.service;
-    } else if (snapshot.service && snapshot.service !== player.lastService) {
+    } else if (snapshot.service !== player.lastService) {
       publish('source_changed', {
         source: snapshot.service,
         previous_source: player.lastService,
@@ -714,22 +732,77 @@ export class Hub {
   }
 
   /**
-   * play, pause, stop, next, previous — when the source allows it (Spotify
-   * Connect and AirPlay only let the device pause: their app resumes).
+   * play, pause, stop, next, previous, the way the StreamSDK web client does
+   * (recorded on a Hegel, ha-hegel-connect): stop is always offered; a live
+   * radio without pause stops; a paused stream resumes by "pause" again (a
+   * toggle: a bare "play" without a track empties the session), Spotify
+   * Connect by its own resume action; an order already satisfied does
+   * nothing. The rest only when the source allows it (`controls`).
    */
   async transport(player, control) {
     const snapshot = await this.onlineSnapshot(player);
-    const flag = control === 'next' ? 'next_' : control;
-    if (!controlAllowed(snapshot.controls, flag)) {
-      throw new Error(this.texts.notAllowed(this.nameOf(player), snapshot.service));
+    const { controls, playback, service } = snapshot;
+    const name = this.nameOf(player);
+    // The snapshot follows the order at once (the next poll confirms): a
+    // second order right after the first one sees its effect.
+    const send = async (what, run, next) => {
+      await this.order(player, what, run);
+      if (next && player.snapshot === snapshot) {
+        snapshot.playback = next;
+      }
+    };
+    const active = playback === PLAYBACK.PLAYING || playback === PLAYBACK.LOADING;
+    switch (control) {
+      case 'stop':
+        if (playback === PLAYBACK.STOPPED) {
+          return;
+        }
+        return send('stop', () => player.client.control('stop'), PLAYBACK.STOPPED);
+      case 'pause':
+        if (!active) {
+          return;
+        }
+        if (controlAllowed(controls, 'pause')) {
+          return send('pause', () => player.client.control('pause'), PLAYBACK.PAUSED);
+        }
+        if (snapshot.duration === 0) {
+          return send('stop (live stream)', () => player.client.control('stop'), PLAYBACK.STOPPED);
+        }
+        break;
+      case 'play':
+        if (active) {
+          return;
+        }
+        if (/^spotify$/i.test(service) && !controlAllowed(controls, 'play')) {
+          return send(
+            'resume Spotify',
+            () => player.client.activate(PATHS.SPOTIFY_RESUME),
+            PLAYBACK.PLAYING,
+          );
+        }
+        if (controlAllowed(controls, 'play')) {
+          return send('play', () => player.client.control('play'), PLAYBACK.PLAYING);
+        }
+        if (playback === PLAYBACK.PAUSED && controlAllowed(controls, 'pause')) {
+          return send('resume', () => player.client.control('pause'), PLAYBACK.PLAYING);
+        }
+        if (playback === PLAYBACK.STOPPED) {
+          throw new Error(this.texts.nothingToResume(name));
+        }
+        break;
+      default:
+        if (controlAllowed(controls, control === 'next' ? 'next_' : control)) {
+          return send(control, () => player.client.control(control));
+        }
     }
-    await this.order(player, control, () => player.client.control(control));
+    throw new Error(this.texts.notAllowed(name, service));
   }
 
   /** Play or pause, whichever applies (widget). */
   async togglePlayback(player) {
     const snapshot = await this.onlineSnapshot(player);
-    return this.transport(player, snapshot.playback === PLAYBACK.PLAYING ? 'pause' : 'play');
+    const active = snapshot.playback === PLAYBACK.PLAYING || snapshot.playback === PLAYBACK.LOADING;
+    return this.transport(player, active ? 'pause' : 'play');
   }
 
   /** The volume in percent (0-100), converted to the device range. */
@@ -810,7 +883,8 @@ export class Hub {
         await player.client.set(PATHS.MUTE, 'bool_', false);
       }
       const steps = Math.max(1, Math.min(Math.abs(to - from), Math.floor(duration * 2)));
-      const pause = steps > 1 ? (duration * 1000) / steps : 0;
+      const interval = steps > 1 ? (duration * 1000) / steps : 0;
+      const start = this.now();
       for (let step = 1; step <= steps; step += 1) {
         if (player.fade !== token) {
           logger.info(`${name}: volume fade interrupted`);
@@ -822,7 +896,8 @@ export class Hub {
           Math.round(from + ((to - from) * step) / steps),
         );
         if (step < steps) {
-          await this.wait(pause);
+          // An absolute schedule: the time each request takes is not added up.
+          await this.wait(Math.max(0, start + step * interval - this.now()));
         }
       }
     } catch (err) {

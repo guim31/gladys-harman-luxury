@@ -188,7 +188,8 @@ export const ERRORS = {
     refused: (name) => `${name} refused the command.`,
     standby: (name) => `${name} is in standby: turn it on first.`,
     notAllowed: (name, service) =>
-      `${service || 'The current source'} does not let ${name} do this: use its app.`,
+      `${service || 'The current source'} does not allow this command on ${name}.`,
+    nothingToResume: (name) => `Nothing to resume on ${name}: start the music from its app.`,
     powerRefused: (name) =>
       `${name} does not accept being turned on or off over the network: use its remote.`,
     invalidVolume: 'The volume goes from 0 to 100.',
@@ -200,7 +201,9 @@ export const ERRORS = {
     refused: (name) => `${name} a refusé la commande.`,
     standby: (name) => `${name} est en veille : allumez-le d'abord.`,
     notAllowed: (name, service) =>
-      `${service || 'La source en cours'} ne laisse pas ${name} faire cela : passez par son application.`,
+      `${service || 'La source en cours'} ne permet pas cette commande sur ${name}.`,
+    nothingToResume: (name) =>
+      `Rien à reprendre sur ${name} : lancez la musique depuis son application.`,
     powerRefused: (name) =>
       `${name} n'accepte pas d'être allumé ou éteint par le réseau : utilisez sa télécommande.`,
     invalidVolume: 'Le volume va de 0 à 100.',
@@ -212,7 +215,9 @@ export const ERRORS = {
     refused: (name) => `${name} hat den Befehl abgelehnt.`,
     standby: (name) => `${name} ist im Standby: Schalte ihn zuerst ein.`,
     notAllowed: (name, service) =>
-      `${service || 'Die aktive Quelle'} lässt ${name} das nicht tun: Nutze ihre App.`,
+      `${service || 'Die aktive Quelle'} erlaubt diesen Befehl auf ${name} nicht.`,
+    nothingToResume: (name) =>
+      `Auf ${name} gibt es nichts fortzusetzen: Starte die Musik über seine App.`,
     powerRefused: (name) =>
       `${name} lässt sich nicht über das Netzwerk ein- oder ausschalten: Nutze die Fernbedienung.`,
     invalidVolume: 'Die Lautstärke geht von 0 bis 100.',
@@ -225,7 +230,9 @@ export const ERRORS = {
     refused: (name) => `${name} ha rechazado el comando.`,
     standby: (name) => `${name} está en reposo: enciéndalo primero.`,
     notAllowed: (name, service) =>
-      `${service || 'La fuente en uso'} no permite que ${name} haga esto: use su aplicación.`,
+      `${service || 'La fuente en uso'} no permite este comando en ${name}.`,
+    nothingToResume: (name) =>
+      `No hay nada que reanudar en ${name}: inicie la música desde su aplicación.`,
     powerRefused: (name) =>
       `${name} no acepta encenderse o apagarse por la red: use su mando a distancia.`,
     invalidVolume: 'El volumen va de 0 a 100.',

@@ -71,10 +71,13 @@ ce qui a répondu.
 - **Position** (modifiable : un saut), **Aléatoire**, **Répétition** (non,
   tout, un morceau) — quand la source les permet.
 
-C'est la source en cours qui décide de ce qui se fait par le réseau.
-**Spotify Connect et AirPlay ne laissent le streamer que mettre en pause** :
-reprenez et passez au suivant depuis l'application qui joue. Gladys le dit
-alors au lieu de faire semblant.
+C'est la source en cours qui décide de ce qui se fait par le réseau, comme
+dans la page web du streamer : **l'arrêt marche toujours** ; une radio en
+direct n'a pas de pause, la pause l'arrête donc ; un flux en pause reprend
+(Spotify Connect par sa propre reprise) ; **passer au suivant est souvent
+réservé à l'application qui joue** (Spotify Connect, AirPlay). Gladys le dit
+quand une commande n'est pas permise, au lieu de faire semblant. Rien à
+reprendre après un arrêt : lancez la musique depuis l'application.
 
 ### Marche et veille
 
@@ -122,7 +125,7 @@ les déclencheurs de scène de Gladys.
 ## Action de scène
 
 **Faire varier le volume Harman Luxury** : amène le volume à un niveau
-progressivement, en 0 à 100 secondes (deux pas par seconde au plus), en
+progressivement, en 0 à 90 secondes (deux pas par seconde au plus), en
 retirant d'abord la sourdine. Un volume réglé à la main entre-temps arrête la
 variation.
 
@@ -151,8 +154,8 @@ des services de streaming, lues sur leurs serveurs.
   configuration.
 - **« Ne répond pas »** : vérifiez que le streamer est branché et sur le
   réseau ; en veille profonde (pas la veille réseau), il ne répond pas du tout.
-- **« La source en cours ne laisse pas ... faire cela »** : Spotify Connect,
-  AirPlay et d'autres sources ne laissent le streamer que mettre en pause ;
+- **« ... ne permet pas cette commande »** : Spotify Connect, AirPlay et
+  d'autres sources réservent le passage au suivant (et plus) à leur application ;
   passez par leur application.
 - **Plus de détails** : réglez `LOG_LEVEL=debug` sur l'intégration.
 

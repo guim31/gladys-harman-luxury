@@ -188,6 +188,10 @@ export class FakeStreamer {
       this.power = 'networkStandby';
       return this.answer(200, true);
     }
+    if (role === 'activate' && path === 'spotify:/ui/resume') {
+      this.data.state = 'playing';
+      return this.answer(200, true);
+    }
     if (role === 'activate' && path === 'player:player/control') {
       return this.control(value ?? {});
     }
@@ -201,12 +205,19 @@ export class FakeStreamer {
     const notSupported = () => this.answer(500, { error: { message: 'Control is not supported' } });
     switch (control) {
       case 'play':
-      case 'pause':
       case 'stop':
-        if (!allowed(control)) {
+        // stop is always accepted (the web client of the Hegel sends it blind).
+        if (control === 'play' && !allowed('play')) {
           return notSupported();
         }
-        this.data.state = { play: 'playing', pause: 'paused', stop: 'stopped' }[control];
+        this.data.state = control === 'play' ? 'playing' : 'stopped';
+        return this.answer(200, true);
+      case 'pause':
+        // A toggle: "pause" again resumes (the web client resumes so).
+        if (!allowed('pause')) {
+          return notSupported();
+        }
+        this.data.state = this.data.state === 'paused' ? 'playing' : 'paused';
         return this.answer(200, true);
       case 'next':
       case 'previous':
@@ -249,6 +260,10 @@ export function fakeNetwork(streamers, { artwork = {} } = {}) {
       return { status: 200, location: null, body: artwork[target.href] };
     }
     const streamer = streamers[target.hostname];
+    if (streamer?.notStreamer) {
+      // A TV answering SSDP: a web server, no StreamSDK API.
+      return { status: 404, location: null, body: Buffer.from('<html>Not found</html>') };
+    }
     if (!streamer || streamer.down) {
       throw new StreamSdkError('timeout', 'no answer within 5000 ms');
     }

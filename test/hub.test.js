@@ -211,7 +211,7 @@ test('seek and play modes, when the source allows them', async () => {
   // The aioharmanluxury data does not say seekTime nor play modes: refused.
   let ack = await set('position', 100);
   assert.equal(ack.success, false);
-  assert.match(String(ack.error?.message ?? ack.error), /application/);
+  assert.match(String(ack.error?.message ?? ack.error), /ne permet pas cette commande/);
   streamers[ST5].data.controls.seekTime = true;
   streamers[ST5].data.controls.playMode = {
     shuffle: true,
@@ -231,16 +231,55 @@ test('seek and play modes, when the source allows them', async () => {
   assert.equal((await set('repeat', 2)).success, false); // shuffleRepeatOne not offered
 });
 
-test('Spotify Connect only lets the streamer pause: the rest is refused clearly', async () => {
+test('Spotify Connect: pause, resume by its own action; skipping refused clearly', async () => {
   const { gladys, deviceOf, featureOf, streamers } = await setup();
-  const set = (key, value) =>
-    gladys.fake.setValue(deviceOf(ST60, key), featureOf(ST60, key), value);
+  const set = (key, value) => gladys.fake.setValue(deviceOf(ST60), featureOf(ST60, key), value);
   const ack = await set('next', 1);
   assert.equal(ack.success, false);
-  assert.match(JSON.stringify(ack.error), /Spotify ne laisse pas Salon faire cela/);
+  assert.match(JSON.stringify(ack.error), /Spotify ne permet pas cette commande sur Salon/);
   assert.equal(streamers[ST60].writes.length, 0);
-  assert.equal((await set('pause', 1)).success, true);
+  assert.equal((await set('playback_state', 0)).success, true);
   assert.equal(streamers[ST60].data.state, 'paused');
+  // No "play" control: Spotify resumes by spotify:/ui/resume.
+  assert.equal((await set('playback_state', 1)).success, true);
+  assert.equal(streamers[ST60].data.state, 'playing');
+  assert.deepEqual(streamers[ST60].writes.at(-1), {
+    path: 'spotify:/ui/resume',
+    role: 'activate',
+    value: {},
+  });
+  // Already playing: nothing sent, a success.
+  const before = streamers[ST60].writes.length;
+  assert.equal((await set('play', 1)).success, true);
+  assert.equal(streamers[ST60].writes.length, before);
+});
+
+test('live radio: pause stops; stopped, play has nothing to resume; stop always works', async () => {
+  const { gladys, deviceOf, featureOf, streamers, hub } = await setup();
+  const set = (key, value) =>
+    gladys.fake.setValue(deviceOf(HEGEL_IP), featureOf(HEGEL_IP, key), value);
+  assert.equal((await set('playback_state', 0)).success, true);
+  assert.equal(streamers[HEGEL_IP].data.state, 'stopped');
+  assert.deepEqual(streamers[HEGEL_IP].writes.at(-1).value, { control: 'stop' });
+  await hub.pollDue({ force: true });
+  // Stopped again: nothing to do, a success.
+  const before = streamers[HEGEL_IP].writes.length;
+  assert.equal((await set('playback_state', 2)).success, true);
+  assert.equal(streamers[HEGEL_IP].writes.length, before);
+  const ack = await set('playback_state', 1);
+  assert.equal(ack.success, false);
+  assert.match(JSON.stringify(ack.error), /Rien à reprendre sur Bureau/);
+});
+
+test('a paused stream without "play" resumes by "pause" again (a toggle)', async () => {
+  const streamers = defaultStreamers();
+  streamers[ST5].data = hegelData('spotifyPaused');
+  streamers[ST5].data.trackRoles.mediaData.metaData.serviceName = 'TIDAL';
+  const { gladys, deviceOf, featureOf } = await setup({ streamers });
+  const ack = await gladys.fake.setValue(deviceOf(ST5), featureOf(ST5, 'playback_state'), 1);
+  assert.equal(ack.success, true);
+  assert.equal(streamers[ST5].data.state, 'playing');
+  assert.deepEqual(streamers[ST5].writes.at(-1).value, { control: 'pause' });
 });
 
 test('on and standby; a firmware that refuses it says so', async () => {
@@ -311,4 +350,27 @@ test('a new track and another source fire their triggers, once each', async () =
   streamers[ST60].data = hegelData('radioPlaying');
   await hub.pollDue({ force: true });
   assert.equal(gladys.fake.sceneEvents.filter((e) => e.key === 'source_changed').length, 1);
+});
+
+test('a streamer stopped at start: its first source and track are not "changes"', async () => {
+  const streamers = defaultStreamers();
+  streamers[ST60].data = hegelData('stopped');
+  const { gladys, hub } = await setup({ streamers });
+  streamers[ST60].data = hegelData('spotifyPlaying');
+  await hub.pollDue({ force: true });
+  assert.equal(gladys.fake.sceneEvents.length, 0);
+  streamers[ST60].data = hegelData('radioPlaying');
+  await hub.pollDue({ force: true });
+  assert.deepEqual(gladys.fake.sceneEvents.map((event) => event.key).sort(), [
+    'source_changed',
+    'track_changed',
+  ]);
+});
+
+test('discovery asks a known streamer through its own client (one request at a time)', async () => {
+  const { hub } = await setup();
+  const player = hub.players.get('ST5A0042C0FFEE');
+  const client = player.client;
+  await hub.discover();
+  assert.equal(hub.players.get('ST5A0042C0FFEE').client, client);
 });

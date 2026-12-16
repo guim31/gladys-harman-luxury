@@ -9,7 +9,7 @@
 // HTTPS, like its API: accepted for LAN hosts only.
 // -----------------------------------------------------------------------------
 
-import { isIP } from 'node:net';
+import { BlockList, isIP } from 'node:net';
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { MAX_ARTWORK_DOWNLOAD, prepareArtwork } from './artwork-resize.js';
 import { httpRequest } from './streamsdk/http.js';
@@ -20,23 +20,43 @@ const ARTWORK_TIMEOUT_MS = 8000;
 const PREPARED_ARTWORKS = 20;
 const REDIRECTS = 3;
 
-/** A LAN host: its self-signed certificate is accepted (the address is the identity). */
-export function isLanHost(hostname) {
-  const host = hostname.replace(/^\[|\]$/g, '').toLowerCase();
+// Private, link-local and carrier-grade NAT ranges (a Tailscale address is
+// 100.64/10): a LAN host. Checked by BlockList, which also matches the
+// IPv4-mapped IPv6 forms (`[::ffff:192.168.1.20]` is `[::ffff:c0a8:114]` once
+// parsed by URL).
+const LAN = new BlockList();
+LAN.addSubnet('10.0.0.0', 8, 'ipv4');
+LAN.addSubnet('172.16.0.0', 12, 'ipv4');
+LAN.addSubnet('192.168.0.0', 16, 'ipv4');
+LAN.addSubnet('169.254.0.0', 16, 'ipv4');
+LAN.addSubnet('100.64.0.0', 10, 'ipv4');
+LAN.addSubnet('fe80::', 10, 'ipv6');
+LAN.addSubnet('fc00::', 7, 'ipv6');
+
+// Loopback and unspecified: the container itself, never fetched.
+const LOCAL = new BlockList();
+LOCAL.addSubnet('127.0.0.0', 8, 'ipv4');
+LOCAL.addSubnet('0.0.0.0', 8, 'ipv4');
+LOCAL.addAddress('::1', 'ipv6');
+LOCAL.addAddress('::', 'ipv6');
+
+const bare = (hostname) => hostname.replace(/^\[|\]$/g, '').toLowerCase();
+
+function inList(list, host) {
   const family = isIP(host);
-  if (family === 4) {
-    return /^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
-  }
-  if (family === 6) {
-    return /^(fe[89ab][0-9a-f]|f[cd][0-9a-f]{2}):/.test(host);
-  }
-  return host.endsWith('.local');
+  return family !== 0 && list.check(host, family === 4 ? 'ipv4' : 'ipv6');
 }
 
-/** Loopback or unspecified: never fetched (the container itself). */
-function isLocalHost(hostname) {
-  const host = hostname.replace(/^\[|\]$/g, '').toLowerCase();
-  return /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|::1?|::ffff:127\..*)$/.test(host);
+/** A LAN host: its self-signed certificate is accepted (the address is the identity). */
+export function isLanHost(hostname) {
+  const host = bare(hostname);
+  return isIP(host) ? inList(LAN, host) : host.endsWith('.local');
+}
+
+/** Loopback or unspecified: never fetched. */
+export function isLocalHost(hostname) {
+  const host = bare(hostname);
+  return host === 'localhost' || host.endsWith('.localhost') || inList(LOCAL, host);
 }
 
 /**

@@ -63,7 +63,11 @@ export class Discovery {
    * Ask one address who it is.
    * @returns {Promise<{ streamer: Streamer, info: object }>}
    */
-  async probe(address) {
+  async probe(address, known = null) {
+    if (known) {
+      // A streamer already known: its own client (one request at a time).
+      return { streamer: known, info: await known.readInfo() };
+    }
     const streamer = new Streamer(address, { request: this.request, timeoutMs: PROBE_TIMEOUT_MS });
     const info = await streamer.readInfo();
     // The probe timeout is short; the streamer's own requests get the default.
@@ -74,10 +78,11 @@ export class Discovery {
   /**
    * @param {object} options
    * @param {object[]} options.addresses parsed addresses always asked
+   * @param {Map<string, Streamer>} [options.streamers] known streamers by address key
    * @returns {Promise<{ found: Map<string, { streamer, info, origin }>, mdns: string,
    *   ssdp: string, failed: Map<string, { origin, reason }> }>} found by platform id
    */
-  async run({ addresses = [] }) {
+  async run({ addresses = [], streamers = new Map() }) {
     const candidates = new Map();
     const add = (address, origin) => {
       const key = typeof address === 'string' ? address : address.key;
@@ -114,14 +119,16 @@ export class Discovery {
         return;
       }
       try {
-        const { streamer, info } = await this.probe(address);
+        const { streamer, info } = await this.probe(address, streamers.get(key));
         this.notStreamer.delete(key);
         if (!found.has(info.id)) {
           found.set(info.id, { streamer, info, origin, address: streamer.client.address.key });
         }
       } catch (err) {
         failed.set(key, { origin, reason: err.message });
-        if (origin !== 'config') {
+        // Only an answer that is not a StreamSDK one is remembered: a
+        // streamer that missed one probe (timeout) is asked again next time.
+        if (origin !== 'config' && ['http', 'invalid'].includes(err.code)) {
           this.notStreamer.set(key, this.now());
         }
       }

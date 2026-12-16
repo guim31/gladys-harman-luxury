@@ -351,14 +351,14 @@
           "key": "duration",
           "type": "number",
           "label": {
-            "en": "Duration in seconds (0-100)",
-            "fr": "Durée en secondes (0-100)",
-            "de": "Dauer in Sekunden (0-100)",
-            "es": "Duración en segundos (0-100)"
+            "en": "Duration in seconds (0-90)",
+            "fr": "Durée en secondes (0-90)",
+            "de": "Dauer in Sekunden (0-90)",
+            "es": "Duración en segundos (0-90)"
           },
           "required": true,
           "min": 0,
-          "max": 100
+          "max": 90
         }
       ]
     }

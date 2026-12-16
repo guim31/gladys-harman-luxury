@@ -73,9 +73,13 @@ sagt, wer geantwortet hat.
 - **Position** (schreibbar: ein Sprung), **Zufall**, **Wiederholen** (aus,
   alle, eins) — wenn die Quelle sie erlaubt.
 
-Die aktive Quelle entscheidet, was über das Netzwerk geht. **Spotify Connect
-und AirPlay lassen den Streamer nur pausieren**: Fortsetzen und Weiter gehen
-über die App, die spielt. Gladys sagt das dann, statt so zu tun als ob.
+Die aktive Quelle entscheidet, was über das Netzwerk geht, wie auf der
+Webseite des Streamers: **Stopp geht immer**; ein Live-Radio hat keine Pause,
+Pause stoppt es also; ein pausierter Stream wird fortgesetzt (Spotify Connect
+über die eigene Fortsetzen-Aktion); **Weiter ist oft der App vorbehalten, die
+spielt** (Spotify Connect, AirPlay). Gladys sagt es, wenn ein Befehl nicht
+erlaubt ist, statt so zu tun als ob. Nach einem Stopp gibt es nichts
+fortzusetzen: Starte die Musik über die App.
 
 ### Ein und Standby
 
@@ -124,7 +128,7 @@ von Gladys.
 ## Szenen-Aktion
 
 **Harman-Luxury-Lautstärke überblenden**: bringt die Lautstärke schrittweise
-auf einen Wert, in 0 bis 100 Sekunden (höchstens zwei Schritte pro Sekunde),
+auf einen Wert, in 0 bis 90 Sekunden (höchstens zwei Schritte pro Sekunde),
 und hebt vorher die Stummschaltung auf. Eine zwischendurch von Hand gesetzte
 Lautstärke beendet das Überblenden.
 
@@ -153,8 +157,8 @@ Streamingdienste, die von deren Servern geladen werden.
   Konfiguration ein.
 - **„Antwortet nicht“**: Prüfe, ob der Streamer eingesteckt und im Netzwerk
   ist; im Tiefschlaf (nicht Netzwerk-Standby) antwortet er gar nicht.
-- **„Die aktive Quelle lässt ... das nicht tun“**: Spotify Connect, AirPlay
-  und andere Quellen lassen den Streamer nur pausieren; nutze ihre App.
+- **„... erlaubt diesen Befehl nicht“**: Spotify Connect, AirPlay und andere
+  Quellen behalten Weiter (und mehr) ihrer App vor; nutze sie.
 - **Mehr Details**: Setze `LOG_LEVEL=debug` für die Integration.
 
 ## Einschränkungen

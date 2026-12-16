@@ -230,3 +230,42 @@ test('writes use aioharmanluxury payloads', async () => {
     },
   ]);
 });
+
+test('the HTTP fallback: adopted on a real answer only, found again after a failure', async () => {
+  let httpsUp = false;
+  let redirect = true;
+  const seen = [];
+  const request = async (url) => {
+    seen.push(url.split('/api')[0]);
+    if (url.startsWith('https:')) {
+      if (!httpsUp) {
+        throw new StreamSdkError('unreachable', 'ECONNRESET');
+      }
+      return { status: 200, location: null, body: Buffer.from('[{"type":"i32_","i32_":1}]') };
+    }
+    if (redirect) {
+      return { status: 301, location: 'https://192.0.2.20/', body: Buffer.from('') };
+    }
+    return { status: 200, location: null, body: Buffer.from('[{"type":"i32_","i32_":2}]') };
+  };
+  const client = new StreamSdkClient('192.0.2.20', { request });
+  // HTTPS not ready, port 80 redirects: an error, no scheme adopted.
+  await assert.rejects(client.get('player:volume'), { code: 'http' });
+  assert.equal(client.scheme, null);
+  // A plain-HTTP firmware: adopted.
+  redirect = false;
+  assert.equal(await client.get('player:volume'), 2);
+  assert.equal(client.scheme, 'http');
+  // It fails (restart): the scheme is looked for again, HTTPS first.
+  const failing = client.request;
+  client.request = async () => {
+    throw new StreamSdkError('refused', 'ECONNREFUSED');
+  };
+  await assert.rejects(client.get('player:volume'), { code: 'refused' });
+  assert.equal(client.scheme, null);
+  client.request = failing;
+  httpsUp = true;
+  assert.equal(await client.get('player:volume'), 1);
+  assert.equal(client.scheme, 'https');
+  assert.ok(seen.includes('http://192.0.2.20'));
+});

@@ -65,9 +65,12 @@ The **Search for streamers** action does the same and says what answered.
 - **Position** (writable: a seek), **Shuffle**, **Repeat** (off, all, one) —
   when the source allows them.
 
-The source in use decides what can be done from the network. **Spotify
-Connect and AirPlay only let the streamer pause**: resume and skip from the
-app that plays. Gladys then says so instead of pretending.
+The source in use decides what can be done from the network, as in the
+streamer's own web page: **stop always works**; a live radio has no pause, so
+pause stops it; a paused stream resumes (Spotify Connect by its own resume);
+**skipping is often reserved to the app that plays** (Spotify Connect,
+AirPlay). Gladys says so when a command is not allowed, instead of
+pretending. Nothing to resume after a stop: start the music from the app.
 
 ### On and standby
 
@@ -112,7 +115,7 @@ Starting or stopping playback and the standby are device states: use the
 ## Scene action
 
 **Fade the Harman Luxury volume**: brings the volume to a level gradually,
-over 0 to 100 seconds (two steps per second at most), unmuting first. A volume
+over 0 to 90 seconds (two steps per second at most), unmuting first. A volume
 set by hand meanwhile stops the fade.
 
 ## Scene examples
@@ -137,8 +140,8 @@ network, except the artwork of streaming services, fetched from their servers.
   address (its app or your router shows it), then add it in the configuration.
 - **"Does not answer"**: check that the streamer is plugged in and on the
   network; in deep standby (not network standby) it does not answer at all.
-- **"The current source does not let ... do this"**: Spotify Connect, AirPlay
-  and some other sources only let the streamer pause; use their app.
+- **"... does not allow this command"**: Spotify Connect, AirPlay and some
+  other sources keep skipping (and more) to their app; use it.
 - **More details**: set `LOG_LEVEL=debug` on the integration.
 
 ## Limits
