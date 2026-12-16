@@ -1,0 +1,29 @@
+{
+  "_source": "getData answers (roles=value) of an Arcam ST5, as the tests of sbesh91/aioharmanluxury (MIT) give them; serial, MAC and addresses replaced by invented ones.",
+  "settings:/system/serialNumber": [{ "type": "string_", "string_": "ST5A0042C0FFEE" }],
+  "settings:/system/modelName": [{ "type": "string_", "string_": "ARCAM ST5" }],
+  "settings:/deviceName": [{ "type": "string_", "string_": "Dining Room" }],
+  "settings:/system/primaryMacAddress": [{ "type": "string_", "string_": "02:FE:6C:00:00:01" }],
+  "powermanager:target": [{ "type": "powerTarget", "powerTarget": { "target": "online" } }],
+  "player:volume": [{ "type": "i32_", "i32_": 45 }],
+  "settings:/mediaPlayer/mute": [{ "type": "bool_", "bool_": false }],
+  "player:player/data/playTime": [{ "type": "i64_", "i64_": 42000 }],
+  "player:player/data/value": [
+    {
+      "playLogicData": {
+        "state": "playing",
+        "trackRoles": {
+          "title": "Necessary Evil",
+          "icon": "http://192.0.2.20/art.jpg",
+          "mediaData": {
+            "metaData": { "artist": "Motionless In White", "album": "Graveyard Shift" },
+            "activeResource": { "duration": 228000 }
+          }
+        },
+        "controls": { "play": true, "pause": true, "stop": true, "next_": true, "previous": true },
+        "status": { "duration": 228000 }
+      },
+      "type": "playLogicData"
+    }
+  ]
+}

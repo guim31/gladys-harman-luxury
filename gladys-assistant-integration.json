@@ -1,101 +1,163 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Harman Luxury Audio",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Arcam Radia, JBL Synthesis and Mark Levinson streamers: playback, volume, standby. Local.",
+    "fr": "Streamers Arcam Radia, JBL Synthesis et Mark Levinson : lecture, volume, veille. Local.",
+    "de": "Arcam-Radia-, JBL-Synthesis- und Mark-Levinson-Streamer: Wiedergabe, Lautstärke, Standby. Lokal.",
+    "es": "Streamers Arcam Radia, JBL Synthesis y Mark Levinson: reproducción, volumen, reposo. Local."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
-  "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "docker_image": "ghcr.io/guim31/gladys-harman-luxury:1.0.0",
+  "gladys_version": ">=5.3.0",
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-harman-luxury/main/cover.png",
+  "categories": ["multimedia"],
+  "transports": ["local"],
+  "music": {},
+  "network_discovery": [
+    {
+      "type": "ssdp",
+      "st": "urn:schemas-upnp-org:device:MediaRenderer:1"
+    },
+    {
+      "type": "mdns",
+      "service": "_sues800device._tcp"
+    }
+  ],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Finding your streamers",
+        "fr": "Trouver vos streamers",
+        "de": "Deine Streamer finden",
+        "es": "Encontrar sus streamers"
       },
-      "links": [
+      "description": {
+        "en": "The Harman Luxury Audio streamers of your network (Arcam Radia ST5 / ST60, JBL Synthesis, Mark Levinson) are found automatically: open the Discover tab and add the ones you want. A streamer on another network (VLAN, other subnet) is added by its address below.",
+        "fr": "Les streamers Harman Luxury Audio de votre réseau (Arcam Radia ST5 / ST60, JBL Synthesis, Mark Levinson) sont trouvés automatiquement : ouvrez l'onglet Découverte et ajoutez ceux que vous voulez. Un streamer sur un autre réseau (VLAN, autre sous-réseau) s'ajoute par son adresse ci-dessous.",
+        "de": "Die Harman-Luxury-Audio-Streamer in deinem Netzwerk (Arcam Radia ST5 / ST60, JBL Synthesis, Mark Levinson) werden automatisch gefunden: Öffne den Tab Entdecken und füge die gewünschten hinzu. Einen Streamer in einem anderen Netz (VLAN, anderes Subnetz) fügst du unten über seine Adresse hinzu.",
+        "es": "Los streamers Harman Luxury Audio de su red (Arcam Radia ST5 / ST60, JBL Synthesis, Mark Levinson) se encuentran automáticamente: abra la pestaña Descubrir y añada los que desee. Un streamer en otra red (VLAN, otra subred) se añade por su dirección más abajo."
+      }
+    },
+    {
+      "key": "hosts",
+      "type": "string",
+      "label": {
+        "en": "Streamer addresses (optional)",
+        "fr": "Adresses des streamers (facultatif)",
+        "de": "Streamer-Adressen (optional)",
+        "es": "Direcciones de los streamers (opcional)"
+      },
+      "description": {
+        "en": "One or several IP addresses or host names, separated by commas. Use the \"Test an address\" action to check one first.",
+        "fr": "Une ou plusieurs adresses IP ou noms d'hôte, séparés par des virgules. L'action « Tester une adresse » en vérifie une d'abord.",
+        "de": "Eine oder mehrere IP-Adressen oder Hostnamen, durch Kommas getrennt. Mit der Aktion „Adresse testen“ prüfst du zuerst eine.",
+        "es": "Una o varias direcciones IP o nombres de host, separados por comas. La acción «Probar una dirección» comprueba una primero."
+      },
+      "placeholder": {
+        "en": "192.168.1.40, 192.168.1.41",
+        "fr": "192.168.1.40, 192.168.1.41",
+        "de": "192.168.1.40, 192.168.1.41",
+        "es": "192.168.1.40, 192.168.1.41"
+      },
+      "required": false
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of names and messages",
+        "fr": "Langue des noms et messages",
+        "de": "Sprache der Namen und Meldungen",
+        "es": "Idioma de los nombres y mensajes"
+      },
+      "description": {
+        "en": "Names of the features of the streamers added from now on (Gladys keeps them once a streamer is added), and messages of commands and scenes.",
+        "fr": "Noms des fonctionnalités des streamers ajoutés à partir de maintenant (Gladys les garde une fois le streamer ajouté), et messages des commandes et des scènes.",
+        "de": "Namen der Funktionen der ab jetzt hinzugefügten Streamer (Gladys behält sie, sobald ein Streamer hinzugefügt ist) und Meldungen von Befehlen und Szenen.",
+        "es": "Nombres de las funciones de los streamers añadidos a partir de ahora (Gladys los conserva una vez añadido el streamer), y mensajes de comandos y escenas."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
         }
       ]
-    },
-    {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
-      },
-      "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "key": "search",
+      "label": {
+        "en": "Search for streamers",
+        "fr": "Rechercher les streamers",
+        "de": "Streamer suchen",
+        "es": "Buscar streamers"
+      },
+      "timeout_seconds": 60
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "test_address",
+      "label": {
+        "en": "Test an address",
+        "fr": "Tester une adresse",
+        "de": "Adresse testen",
+        "es": "Probar una dirección"
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "address",
+          "type": "string",
+          "label": {
+            "en": "Streamer address",
+            "fr": "Adresse du streamer",
+            "de": "Streamer-Adresse",
+            "es": "Dirección del streamer"
+          },
+          "placeholder": {
+            "en": "192.168.1.40",
+            "fr": "192.168.1.40",
+            "de": "192.168.1.40",
+            "es": "192.168.1.40"
+          },
           "required": true
         }
       ]
@@ -103,74 +165,256 @@
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "track_changed",
+      "label": {
+        "en": "Harman Luxury: new track",
+        "fr": "Harman Luxury : nouveau morceau",
+        "de": "Harman Luxury: neuer Titel",
+        "es": "Harman Luxury: nueva pista"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A streamer starts playing another track (or a radio shows another song).",
+        "fr": "Un streamer commence un autre morceau (ou une radio affiche une autre chanson).",
+        "de": "Ein Streamer spielt einen anderen Titel (oder ein Radio zeigt ein anderes Lied).",
+        "es": "Un streamer empieza otra pista (o una radio muestra otra canción)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Streamer (empty: any)",
+            "fr": "Streamer (vide : n'importe lequel)",
+            "de": "Streamer (leer: beliebig)",
+            "es": "Streamer (vacío: cualquiera)"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "player",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Streamer",
+            "fr": "Streamer",
+            "de": "Streamer",
+            "es": "Streamer"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          }
+        },
+        {
+          "key": "artist",
+          "type": "string",
+          "label": {
+            "en": "Artist",
+            "fr": "Artiste",
+            "de": "Interpret",
+            "es": "Artista"
+          }
+        },
+        {
+          "key": "album",
+          "type": "string",
+          "label": {
+            "en": "Album",
+            "fr": "Album",
+            "de": "Album",
+            "es": "Álbum"
+          }
+        },
+        {
+          "key": "source",
+          "type": "string",
+          "label": {
+            "en": "Source",
+            "fr": "Source",
+            "de": "Quelle",
+            "es": "Fuente"
+          }
+        }
+      ]
+    },
+    {
+      "key": "source_changed",
+      "label": {
+        "en": "Harman Luxury: source changed",
+        "fr": "Harman Luxury : source changée",
+        "de": "Harman Luxury: Quelle gewechselt",
+        "es": "Harman Luxury: fuente cambiada"
+      },
+      "description": {
+        "en": "A streamer plays from another source: Spotify, AirPlay, Chromecast, internet radio...",
+        "fr": "Un streamer joue depuis une autre source : Spotify, AirPlay, Chromecast, radio Internet...",
+        "de": "Ein Streamer spielt aus einer anderen Quelle: Spotify, AirPlay, Chromecast, Internetradio...",
+        "es": "Un streamer reproduce desde otra fuente: Spotify, AirPlay, Chromecast, radio por Internet..."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Streamer (empty: any)",
+            "fr": "Streamer (vide : n'importe lequel)",
+            "de": "Streamer (leer: beliebig)",
+            "es": "Streamer (vacío: cualquiera)"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "player",
+          "type": "string",
+          "label": {
+            "en": "Streamer",
+            "fr": "Streamer",
+            "de": "Streamer",
+            "es": "Streamer"
+          }
+        },
+        {
+          "key": "source",
+          "type": "string",
+          "label": {
+            "en": "New source",
+            "fr": "Nouvelle source",
+            "de": "Neue Quelle",
+            "es": "Nueva fuente"
+          }
+        },
+        {
+          "key": "previous_source",
+          "type": "string",
+          "label": {
+            "en": "Previous source",
+            "fr": "Source précédente",
+            "de": "Vorherige Quelle",
+            "es": "Fuente anterior"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "fade_volume",
+      "label": {
+        "en": "Fade the Harman Luxury volume",
+        "fr": "Faire varier le volume Harman Luxury",
+        "de": "Harman-Luxury-Lautstärke überblenden",
+        "es": "Variar el volumen Harman Luxury"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Bring the volume to a level gradually: a gentle wake-up, a bedtime fade out.",
+        "fr": "Amène le volume à un niveau progressivement : réveil en douceur, baisse avant de dormir.",
+        "de": "Bringt die Lautstärke schrittweise auf einen Wert: sanftes Wecken, Ausblenden vor dem Schlafen.",
+        "es": "Lleva el volumen a un nivel de forma gradual: despertar suave, bajada antes de dormir."
+      },
+      "timeout_seconds": 120,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Streamer",
+            "fr": "Streamer",
+            "de": "Streamer",
+            "es": "Streamer"
+          },
           "required": true
-        }
-      ],
-      "outputs": [
+        },
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "volume",
+          "type": "number",
+          "label": {
+            "en": "Target volume (0-100)",
+            "fr": "Volume visé (0-100)",
+            "de": "Ziel-Lautstärke (0-100)",
+            "es": "Volumen objetivo (0-100)"
+          },
+          "required": true,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "duration",
+          "type": "number",
+          "label": {
+            "en": "Duration in seconds (0-90)",
+            "fr": "Durée en secondes (0-90)",
+            "de": "Dauer in Sekunden (0-90)",
+            "es": "Duración en segundos (0-90)"
+          },
+          "required": true,
+          "min": 0,
+          "max": 90
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "player",
+      "label": {
+        "en": "Harman Luxury",
+        "fr": "Harman Luxury",
+        "de": "Harman Luxury",
+        "es": "Harman Luxury"
       },
-      "icon": "activity",
+      "description": {
+        "en": "What a streamer plays, its source and volume, play, pause, next, mute.",
+        "fr": "Ce que joue un streamer, sa source et son volume, lecture, pause, suivant, sourdine.",
+        "de": "Was ein Streamer spielt, Quelle und Lautstärke, Wiedergabe, Pause, Weiter, Stumm.",
+        "es": "Lo que reproduce un streamer, su fuente y volumen, reproducir, pausa, siguiente, silencio."
+      },
+      "icon": "speaker",
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Streamer",
+            "fr": "Streamer",
+            "de": "Streamer",
+            "es": "Streamer"
+          },
+          "required": true
+        },
+        {
+          "key": "show_transport",
+          "type": "boolean",
+          "label": {
+            "en": "Show previous, play/pause, next",
+            "fr": "Afficher précédent, lecture/pause, suivant",
+            "de": "Zurück, Wiedergabe/Pause, Weiter zeigen",
+            "es": "Mostrar anterior, reproducir/pausa, siguiente"
+          },
+          "default": true
+        },
+        {
+          "key": "show_mute",
+          "type": "boolean",
+          "label": {
+            "en": "Show the mute button",
+            "fr": "Afficher le bouton sourdine",
+            "de": "Stumm-Schaltfläche zeigen",
+            "es": "Mostrar el botón de silencio"
+          },
+          "default": true
+        }
+      ],
       "action_timeout_seconds": 15
     }
   ]
